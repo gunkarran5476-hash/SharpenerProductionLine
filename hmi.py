@@ -28,7 +28,7 @@ COMP_COLORS = {
     "blade":       "#9b59b6",
     "body": "#2ecc71",
     "lid":       "#f39c12",
-    "Sharpener": "#f39c12",
+    "Sharpener": "#f31212",
 }
 
 _CW,  _CH    = 650, 168
