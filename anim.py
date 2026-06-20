@@ -15,9 +15,6 @@ black_ops_one = FontProperties(fname=font_path)
 
 random.seed(42)
 
-# ---------------------------------------------------------------------------
-# Layout constants - one source of truth for where every station lives.
-# ---------------------------------------------------------------------------
 COMPONENT_TYPES = ["bolt", "blade", "body", "lid"]
 COLORS = {
     "bolt":    "#3498db",
@@ -35,9 +32,6 @@ SHARPENER_Y  = 5.0
 SPEED  = 0.13           # x units per frame
 TOTAL_FRAMES = 260
 
-# ---------------------------------------------------------------------------
-# Figure setup - everything drawn here is static background.
-# ---------------------------------------------------------------------------
 fig, ax = plt.subplots(figsize=(12, 5.5), dpi=80)
 ax.set_xlim(0, 15.5)
 ax.set_ylim(-1, 10)
@@ -60,7 +54,6 @@ def draw_station(x, y, w, h, label, color):
             fontsize=8.5, weight="bold", zorder=3)
 
 
-# Component lanes
 for ct in COMPONENT_TYPES:
     y = LANE_Y[ct]
     draw_station(X_MAKER, y, 2.6, 0.9, f"\n{ct} production", "#fff3cd")
@@ -71,7 +64,6 @@ for ct in COMPONENT_TYPES:
     ax.plot([X_BIN + 0.5, X_ASSEMBLY - 0.9], [y, SHARPENER_Y],
             color="#bbb", linewidth=1, zorder=1)
 
-# Downstream
 draw_station(X_ASSEMBLY,   SHARPENER_Y, 1.8, 5.0, "Assembly", "#4169e1")
 draw_station(X_FINAL_QC,   SHARPENER_Y, 1.2, 0.9, "Final\nQC", "#cce5ff")
 draw_station(X_PACKAGING,  SHARPENER_Y, 1.2, 0.9, "Pack",     "#d4edda")
@@ -84,17 +76,13 @@ ax.plot([X_FINAL_QC + 0.6, X_PACKAGING - 0.6], [SHARPENER_Y, SHARPENER_Y],
 ax.plot([X_PACKAGING + 0.6, X_SHIPPED - 0.75], [SHARPENER_Y, SHARPENER_Y],
         color="#bbb", linewidth=1, zorder=1)
 
-# Live text overlays
 counter_text = ax.text(7.75, -0.55, "", ha="center", fontsize=11, weight="bold", color="#fff")
 bin_labels   = {ct: ax.text(X_BIN, LANE_Y[ct] - 0.6, "",
                             ha="center", fontsize=8, weight="bold", color="#fff")
                 for ct in COMPONENT_TYPES}
 
-# ---------------------------------------------------------------------------
-# Simulation state - mutated each frame.
-# ---------------------------------------------------------------------------
-items: list[dict] = []                            # things currently moving
-bins  = {ct: 0 for ct in COMPONENT_TYPES}         # parts queued for assembly
+items: list[dict] = []
+bins  = {ct: 0 for ct in COMPONENT_TYPES}
 spawn_timers = {ct: random.randint(0, 15) for ct in COMPONENT_TYPES}
 arrivals_at_assembly = 0
 counters = {
@@ -103,7 +91,6 @@ counters = {
     "shipped":  0,
 }
 
-# Per-frame artists (cleared each tick)
 frame_artists: list = []
 shipped_dots: list  = []
 
@@ -264,9 +251,6 @@ def update(frame):
     return [counter_text] + list(bin_labels.values()) + frame_artists + shipped_dots
 
 
-# ---------------------------------------------------------------------------
-# Build the animation and save as GIF.
-# ---------------------------------------------------------------------------
 ani = FuncAnimation(fig, update, frames=TOTAL_FRAMES, interval=50, blit=False)
 
 if __name__ == "__main__":
